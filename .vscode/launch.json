@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "node-terminal",
+            "request": "launch",
+            "name": "Next.js: dev",
+            "command": "npm run dev",
+            "env": {
+                "PATH": "/Users/ekimong/node/bin:${env:PATH}"
+            }
+        }
+    ]
+}

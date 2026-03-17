@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useCallback } from 'react'
+import { useRef, useCallback, useState } from 'react'
 import type { CardData, HandEntry, Category } from '@/lib/types'
 
 // Color palette for suit groups
@@ -192,6 +192,36 @@ interface CardPreviewProps {
 export default function CardPreview({ card, hideDownload = false }: CardPreviewProps) {
   const cardRef = useRef<HTMLDivElement>(null)
   const [leftCats, centerCats, rightCats] = distributeCategories(card.categories)
+  const [printing, setPrinting] = useState(false)
+
+  const handlePrint = useCallback(async () => {
+    if (!cardRef.current) return
+    setPrinting(true)
+    const { default: html2canvas } = await import('html2canvas')
+
+    const canvas = await html2canvas(cardRef.current, {
+      scale: 4,
+      useCORS: true,
+      backgroundColor: '#fffdf7',
+      windowWidth: cardRef.current.scrollWidth,
+      windowHeight: cardRef.current.scrollHeight,
+    })
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.95)
+    const win = window.open('', '_blank')
+    if (!win) { setPrinting(false); return }
+    win.document.write(`<!DOCTYPE html><html><head><title>Mahjong Card</title><style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: white; }
+      img { max-width: 100%; height: auto; }
+      @media print { body { margin: 0; } img { width: 100%; } @page { size: landscape; margin: 0.25in; } }
+    </style></head><body>
+      <img src="${dataUrl}" />
+      <script>window.onload = function() { window.print(); window.onafterprint = function() { window.close(); }; }<\/script>
+    </body></html>`)
+    win.document.close()
+    setPrinting(false)
+  }, [])
 
   const handleDownloadPDF = useCallback(async () => {
     if (!cardRef.current) return
@@ -227,23 +257,6 @@ export default function CardPreview({ card, hideDownload = false }: CardPreviewP
     pdf.save(`cardcraft-${new Date().toISOString().slice(0, 10)}-${card.cardId}.pdf`)
   }, [card.cardId])
 
-  const handleDownloadPNG = useCallback(async () => {
-    if (!cardRef.current) return
-    const { default: html2canvas } = await import('html2canvas')
-
-    const canvas = await html2canvas(cardRef.current, {
-      scale: 3,
-      useCORS: true,
-      backgroundColor: '#fffdf7',
-      windowWidth: cardRef.current.scrollWidth,
-      windowHeight: cardRef.current.scrollHeight,
-    })
-
-    const link = document.createElement('a')
-    link.download = `cardcraft-${new Date().toISOString().slice(0, 10)}-${card.cardId}.png`
-    link.href = canvas.toDataURL('image/png')
-    link.click()
-  }, [card.cardId])
 
   const panelStyle: React.CSSProperties = {
     padding: '8px 9px',
@@ -258,6 +271,23 @@ export default function CardPreview({ card, hideDownload = false }: CardPreviewP
       {!hideDownload && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', marginBottom: '12px' }}>
           <button
+            onClick={handlePrint}
+            disabled={printing}
+            style={{
+              display: 'flex', alignItems: 'center', gap: '5px',
+              padding: '7px 14px', borderRadius: '6px',
+              fontWeight: '500', fontSize: '13px', color: 'white',
+              background: '#111', border: '1px solid #111',
+              cursor: printing ? 'wait' : 'pointer', letterSpacing: '-0.01em',
+              opacity: printing ? 0.6 : 1,
+            }}
+          >
+            <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ opacity: 0.7 }}>
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-10 0h8v4H6v-4z" />
+            </svg>
+            {printing ? 'Preparing…' : 'Print'}
+          </button>
+          <button
             onClick={handleDownloadPDF}
             style={{
               display: 'flex', alignItems: 'center', gap: '5px',
@@ -271,21 +301,6 @@ export default function CardPreview({ card, hideDownload = false }: CardPreviewP
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             PDF
-          </button>
-          <button
-            onClick={handleDownloadPNG}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '5px',
-              padding: '7px 14px', borderRadius: '6px',
-              fontWeight: '500', fontSize: '13px', color: 'white',
-              background: '#111', border: '1px solid #111',
-              cursor: 'pointer', letterSpacing: '-0.01em',
-            }}
-          >
-            <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ opacity: 0.7 }}>
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            PNG
           </button>
         </div>
       )}

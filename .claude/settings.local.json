@@ -1,7 +1,14 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "Read(//Users/ekimong/.nvm/versions/**)",
+      "Read(//Users/ekimong/.volta/**)",
+      "Read(//Users/ekimong/.asdf/shims/**)",
+      "Bash(/Users/ekimong/node/bin/npm run:*)",
+      "Bash(kill 27252 27270)",
+      "Bash(PATH=/Users/ekimong/node/bin:$PATH npm run dev)",
+      "Bash(xargs kill:*)"
     ]
   }
 }

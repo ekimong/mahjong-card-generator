@@ -6,7 +6,7 @@ import type { CardData, Category, GenerationStatus } from '@/lib/types'
 
 const CardPreview = dynamic(() => import('@/components/CardPreview'), { ssr: false })
 
-const CATEGORY_ORDER = ['2468', 'Any Like Numbers', 'Quints', 'Consecutive Run', '13579', 'Winds & Dragons', '369', 'Singles & Pairs']
+const CATEGORY_ORDER = ['2468', 'Any Like Numbers', 'Quints', 'Consecutive Run', '13579', '369', 'Winds & Dragons', 'Singles & Pairs']
 
 // Teal from the image
 const TEAL = '#2e7d8c'
