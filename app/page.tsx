@@ -5,8 +5,9 @@ import dynamic from 'next/dynamic'
 import type { CardData, Category, GenerationStatus } from '@/lib/types'
 
 const CardPreview = dynamic(() => import('@/components/CardPreview'), { ssr: false })
+const MobileCategoryView = dynamic(() => import('@/components/MobileCategoryView'), { ssr: false })
 
-const CATEGORY_ORDER = ['2468', 'Any Like Numbers', 'Quints', 'Consecutive Run', '13579', '369', 'Winds & Dragons', 'Singles & Pairs']
+const CATEGORY_ORDER = ['2025', '2468', 'Any Like Numbers', 'Quints', 'Consecutive Run', '13579', 'Winds & Dragons', '369', 'Singles & Pairs']
 
 // Teal from the image
 const TEAL = '#2e7d8c'
@@ -151,10 +152,7 @@ function Tile({ tile }: { tile: TileConfig }) {
 
 function TileShowcase() {
   return (
-    <div style={{
-      display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
-      gap: '8px', padding: '52px 0 44px', flexWrap: 'nowrap',
-    }}>
+    <div className="tile-showcase">
       {SHOWCASE_TILES.map((tile, i) => <Tile key={i} tile={tile} />)}
     </div>
   )
@@ -220,6 +218,7 @@ export default function Home() {
   const [totalCategories, setTotalCategories] = useState(0)
   const [allCategoryNames, setAllCategoryNames] = useState<string[]>([])
   const [doneNames, setDoneNames] = useState<Set<string>>(new Set())
+  const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('mobile')
 
   const generateCard = useCallback(async () => {
     setStatus('generating')
@@ -227,6 +226,7 @@ export default function Home() {
     setCard(null)
     setPartialCategories([])
     setDoneNames(new Set())
+    setViewMode('mobile')
 
     try {
       const res = await fetch('/api/generate', { method: 'POST' })
@@ -302,7 +302,7 @@ export default function Home() {
   return (
     <div style={{ minHeight: '100vh', background: '#fff', color: '#111' }}>
       {/* Header */}
-      <header style={{ padding: '24px 32px', borderBottom: '1px solid #ebebeb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <header className="page-header">
         <button
           onClick={() => { setStatus('idle'); setCard(null); setError(null) }}
           style={{ fontSize: '15px', fontWeight: '600', letterSpacing: '-0.01em', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#111' }}
@@ -312,7 +312,7 @@ export default function Home() {
         <span style={{ fontSize: '12px', color: '#aaa' }}>2026 Edition</span>
       </header>
 
-      <main style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 32px 64px' }}>
+      <main className="page-main">
 
         {/* Idle or error state */}
         {(status === 'idle' || status === 'error') && (
@@ -320,10 +320,10 @@ export default function Home() {
             {/* Hero */}
             <div style={{ maxWidth: '640px', margin: '0 auto', padding: '40px 0 56px', textAlign: 'center' }}>
               <TileShowcase />
-              <h1 style={{ fontSize: '42px', fontWeight: '300', letterSpacing: '-0.03em', lineHeight: '1.1', margin: '0 0 20px', color: '#111' }}>
-                Your 2026<br />Mahjong CardCraft
+              <h1 className="hero-title">
+                Mahjong CardCraft
               </h1>
-              <p style={{ fontSize: '14px', color: '#666', margin: '0 0 40px', lineHeight: '1.6', fontWeight: '300', whiteSpace: 'nowrap' }}>
+              <p style={{ fontSize: '14px', color: '#666', margin: '0 0 40px', lineHeight: '1.6', fontWeight: '300' }}>
                 Generate a complete American Mahjong card with original hands across all 8 categories.
               </p>
 
@@ -383,32 +383,58 @@ export default function Home() {
         {/* Complete state */}
         {status === 'complete' && card && (
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '12px', padding: '32px 0 20px', borderBottom: '1px solid #ebebeb', marginBottom: '24px' }}>
+            <div className="complete-header">
               <div>
                 <h2 style={{ fontSize: '20px', fontWeight: '400', color: '#111', margin: '0 0 4px', letterSpacing: '-0.02em' }}>
-                  {card.year} Mahjong CardCraft
+                  Mahjong CardCraft
                 </h2>
                 <p style={{ fontSize: '13px', color: '#aaa', margin: 0 }}>
                   {totalHandCount} hands · {card.categories.length} categories
                 </p>
               </div>
-              <button
-                onClick={generateCard}
-                style={{
-                  padding: '8px 18px', borderRadius: '6px', fontSize: '13px', fontWeight: '500',
-                  background: 'white', color: '#111',
-                  border: '1px solid #d4d4d4', cursor: 'pointer',
-                }}
-              >
-                Regenerate
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div className="view-toggle" style={{ display: 'flex', gap: '4px', border: '1px solid #1a3a6b', borderRadius: '6px', overflow: 'hidden' }}>
+                  {(['mobile', 'desktop'] as const).map(mode => (
+                    <button
+                      key={mode}
+                      onClick={() => setViewMode(mode)}
+                      style={{
+                        padding: '6px 14px',
+                        fontSize: '12px',
+                        fontWeight: '500',
+                        background: viewMode === mode ? '#1a3a6b' : 'white',
+                        color: viewMode === mode ? 'white' : '#1a3a6b',
+                        border: 'none',
+                        cursor: 'pointer',
+                        textTransform: 'capitalize',
+                      }}
+                    >
+                      {mode}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={generateCard}
+                  style={{
+                    padding: '8px 18px', borderRadius: '6px', fontSize: '13px', fontWeight: '500',
+                    background: 'white', color: '#111',
+                    border: '1px solid #d4d4d4', cursor: 'pointer',
+                  }}
+                >
+                  Regenerate
+                </button>
+              </div>
             </div>
-            <CardPreview card={card} />
+            {viewMode === 'desktop' ? (
+              <CardPreview card={card} />
+            ) : (
+              <MobileCategoryView categories={card.categories} year={card.year} />
+            )}
           </div>
         )}
       </main>
 
-      <footer style={{ borderTop: '1px solid #ebebeb', padding: '20px 32px', textAlign: 'center' }}>
+      <footer className="page-footer">
         <p style={{ margin: 0, fontSize: '12px', color: '#ccc' }}>Mahjong CardCraft</p>
       </footer>
     </div>
