@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { buildCategoryPrompt, CATEGORY_CONFIGS } from '@/lib/categoryPrompts'
+import { SAMPLE_CATEGORIES } from '@/lib/sampleData'
 import type { Category } from '@/lib/types'
 
 export const maxDuration = 60
@@ -7,6 +8,8 @@ export const maxDuration = 60
 const client = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
 })
+
+const USE_SAMPLE = process.env.USE_SAMPLE_DATA === 'true'
 
 function extractJSON(text: string): string {
   let s = text.replace(/^```(?:json)?\s*/im, '').replace(/\s*```\s*$/m, '').trim()
@@ -41,9 +44,37 @@ async function generateCategory(name: string, retries = 0): Promise<Category> {
   return parsed
 }
 
+async function streamSample(send: (data: object) => void) {
+  const names = SAMPLE_CATEGORIES.map(c => c.name)
+  send({ type: 'start', total: names.length, categoryNames: names })
+  for (const category of SAMPLE_CATEGORIES) {
+    await new Promise(r => setTimeout(r, 300))
+    send({ type: 'category', category })
+  }
+}
+
+async function streamAI(send: (data: object) => void) {
+  const names = CATEGORY_CONFIGS.map(c => c.name)
+  send({ type: 'start', total: names.length, categoryNames: names })
+  for (const name of names) {
+    try {
+      const category = await generateCategory(name)
+      send({ type: 'category', category })
+    } catch (err) {
+      console.error(`[generate] "${name}" failed:`, err)
+      try {
+        const category = await generateCategory(name, 1)
+        send({ type: 'category', category })
+      } catch (retryErr) {
+        console.error(`[generate] "${name}" retry failed:`, retryErr)
+        send({ type: 'category_error', name })
+      }
+    }
+  }
+}
+
 export async function POST() {
   const encoder = new TextEncoder()
-  const CATEGORY_NAMES = CATEGORY_CONFIGS.map(c => c.name)
 
   const stream = new ReadableStream({
     async start(controller) {
@@ -52,30 +83,12 @@ export async function POST() {
       }
 
       const cardId = Math.random().toString(36).substring(2, 10)
-      send({ type: 'start', total: CATEGORY_NAMES.length, categoryNames: CATEGORY_NAMES })
 
-      // Launch all categories in parallel
-      const promises = CATEGORY_NAMES.map(async (name) => {
-        try {
-          const category = await generateCategory(name)
-          send({ type: 'category', category })
-          return category
-        } catch (err) {
-          console.error(`[generate] "${name}" failed:`, err)
-          // Retry once on failure
-          try {
-            const category = await generateCategory(name, 1)
-            send({ type: 'category', category })
-            return category
-          } catch (retryErr) {
-            console.error(`[generate] "${name}" retry failed:`, retryErr)
-            send({ type: 'category_error', name })
-            return null
-          }
-        }
-      })
-
-      await Promise.allSettled(promises)
+      if (USE_SAMPLE) {
+        await streamSample(send)
+      } else {
+        await streamAI(send)
+      }
 
       send({ type: 'complete', cardId })
       controller.close()
