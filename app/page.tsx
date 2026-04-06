@@ -309,7 +309,7 @@ export default function Home() {
         >
           Mahjong CardCraft
         </button>
-        <span style={{ fontSize: '12px', color: '#aaa' }}>2026 Edition</span>
+        <span style={{ fontSize: '12px', color: '#aaa' }}>American Mahjong</span>
       </header>
 
       <main className="page-main">

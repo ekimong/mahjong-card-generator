@@ -173,13 +173,10 @@ export default function CardPreview({ card, hideDownload = false }: CardPreviewP
             flexShrink: 0,
           }}>
             <div style={{ fontSize: '13px', fontWeight: 'bold', letterSpacing: '0.12em', fontFamily: 'Arial, sans-serif' }}>
-              {card.year} MAHJONG CARD
+              MAHJONG CARDCRAFT
             </div>
             <div style={{ fontSize: '10px', color: '#aac', fontFamily: 'Arial, sans-serif' }}>
               C = CONCEALED &nbsp;|&nbsp; X = OPEN
-            </div>
-            <div style={{ fontSize: '10px', color: '#aac', fontFamily: 'Arial, sans-serif' }}>
-              2026 EDITION
             </div>
           </div>
 

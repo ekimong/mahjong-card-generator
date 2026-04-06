@@ -43,41 +43,41 @@ export function parseNotation(notation: string, suitCount: number): NotationToke
 }
 
 export interface HandRowProps {
-  handNumber: string
   entry: HandEntry
   isVariant?: boolean
+  size?: 'normal' | 'large'
 }
 
-export function HandRow({ handNumber, entry, isVariant }: HandRowProps) {
+export function HandRow({ entry, isVariant, size = 'normal' }: HandRowProps) {
   const tokens = parseNotation(entry.notation, entry.suitCount)
-  const label = entry.subLabel ? `${handNumber}${entry.subLabel}` : handNumber
   const note = cleanNote(entry.note)
+  const lg = size === 'large'
 
   return (
     <div style={{
       display: 'flex',
       alignItems: 'baseline',
       justifyContent: 'space-between',
-      paddingTop: '2.5px',
-      paddingBottom: '2.5px',
+      paddingTop: lg ? '5px' : '2.5px',
+      paddingBottom: lg ? '5px' : '2.5px',
       gap: '2px',
-      minHeight: '19px',
+      minHeight: lg ? '30px' : '19px',
     }}>
-      {/* Left: hand number + notation */}
+      {/* Left: C/X indicator + notation */}
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '3px', flex: 1, minWidth: 0 }}>
         <span style={{
-          fontSize: '9px',
-          color: '#999',
+          fontSize: lg ? '14px' : '9px',
+          color: '#555',
           flexShrink: 0,
-          minWidth: '16px',
+          minWidth: lg ? '24px' : '16px',
           fontFamily: 'Arial, sans-serif',
         }}>
-          {label}
+          {entry.concealed}
         </span>
         {/* Notation tokens with clear spacing between groups */}
         <span style={{
           fontFamily: 'Georgia, "Times New Roman", serif',
-          fontSize: '11px',
+          fontSize: lg ? '18px' : '11px',
           fontWeight: '700',
           lineHeight: '1.3',
           display: 'flex',
@@ -94,7 +94,7 @@ export function HandRow({ handNumber, entry, isVariant }: HandRowProps) {
         </span>
         {note && (
           <span style={{
-            fontSize: '8px',
+            fontSize: lg ? '13px' : '8px',
             color: '#777',
             fontStyle: 'italic',
             fontFamily: 'Arial, sans-serif',
@@ -105,17 +105,14 @@ export function HandRow({ handNumber, entry, isVariant }: HandRowProps) {
         )}
       </div>
 
-      {/* Right: C/X + points */}
+      {/* Right: points */}
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '3px', flexShrink: 0 }}>
-        <span style={{ fontSize: '8.5px', color: '#555', fontFamily: 'Arial, sans-serif' }}>
-          {entry.concealed}
-        </span>
         <span style={{
-          fontSize: '10px',
+          fontSize: lg ? '16px' : '10px',
           fontWeight: 'bold',
           color: '#1a3a6b',
           fontFamily: 'Arial, sans-serif',
-          minWidth: '26px',
+          minWidth: lg ? '38px' : '26px',
           textAlign: 'right',
         }}>
           {entry.points}
@@ -125,7 +122,8 @@ export function HandRow({ handNumber, entry, isVariant }: HandRowProps) {
   )
 }
 
-export function CategorySection({ category, isFirst }: { category: Category; isFirst?: boolean }) {
+export function CategorySection({ category, isFirst, size = 'normal' }: { category: Category; isFirst?: boolean; size?: 'normal' | 'large' }) {
+  const lg = size === 'large'
   return (
     <div style={{ marginTop: isFirst ? 0 : '8px' }}>
       <div style={{
@@ -133,9 +131,9 @@ export function CategorySection({ category, isFirst }: { category: Category; isF
         color: 'white',
         fontWeight: 'bold',
         textAlign: 'center',
-        padding: '3px 4px',
+        padding: lg ? '5px 4px' : '3px 4px',
         marginBottom: '2px',
-        fontSize: '9.5px',
+        fontSize: lg ? '16px' : '9.5px',
         letterSpacing: '0.06em',
         fontFamily: 'Arial, sans-serif',
         borderRadius: '2px',
@@ -146,9 +144,9 @@ export function CategorySection({ category, isFirst }: { category: Category; isF
         hand.entries.map((entry, idx) => (
           <HandRow
             key={`${hand.handNumber}-${idx}`}
-            handNumber={hand.handNumber}
             entry={entry}
             isVariant={hand.entries.length > 1 && idx > 0}
+            size={size}
           />
         ))
       )}

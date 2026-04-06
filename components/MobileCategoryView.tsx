@@ -58,11 +58,11 @@ export default function MobileCategoryView({ categories, year = 2026 }: MobileCa
   }
 
   return (
-    <div style={{ background: '#fffdf7', border: '1px solid #ccd', borderRadius: '8px', overflow: 'hidden', maxWidth: '100%' }}>
+    <div style={{ background: '#fffdf7', border: '1px solid #ccd', borderRadius: '8px', maxWidth: '100%' }}>
       {/* Mini header */}
       <div style={{ background: '#1a3a6b', color: 'white', padding: '8px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span style={{ fontFamily: 'Arial, sans-serif', fontSize: '13px', fontWeight: 'bold', letterSpacing: '0.04em' }}>
-          {year} MAHJONG CARD
+          MAHJONG CARDCRAFT
         </span>
         <span style={{ fontFamily: 'Arial, sans-serif', fontSize: '10px', letterSpacing: '0.04em' }}>
           C = CONCEALED | X = OPEN
@@ -70,7 +70,7 @@ export default function MobileCategoryView({ categories, year = 2026 }: MobileCa
       </div>
 
       {/* Filter bar with scroll fade indicator */}
-      <div style={{ position: 'relative', borderBottom: '1px solid #e0ddd0' }}>
+      <div style={{ position: 'sticky', top: 0, zIndex: 10, background: '#fffdf7', borderBottom: '1px solid #e0ddd0' }}>
         <div
           ref={filterScrollRef}
           style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}
@@ -137,9 +137,9 @@ export default function MobileCategoryView({ categories, year = 2026 }: MobileCa
         id="mobile-category-panel"
         aria-labelledby={`mobile-tab-${selectedIndex}`}
         ref={contentRef}
-        style={{ padding: '12px 16px', overflowY: 'auto', maxHeight: '70vh' }}
+        style={{ padding: '12px 16px' }}
       >
-        <CategorySection category={displayCategory} isFirst />
+        <CategorySection category={displayCategory} isFirst size="large" />
       </div>
     </div>
   )
