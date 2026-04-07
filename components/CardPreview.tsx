@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useCallback, useState } from 'react'
-import type { CardData, Category } from '@/lib/types'
+import type { RepositoryCard, Category } from '@/lib/types'
 import { CategorySection } from './CardShared'
 
 function distributeCategories(categories: Category[]): [Category[], Category[], Category[]] {
@@ -30,7 +30,7 @@ function distributeCategories(categories: Category[]): [Category[], Category[], 
 }
 
 interface CardPreviewProps {
-  card: CardData
+  card: RepositoryCard
   hideDownload?: boolean
 }
 
@@ -99,8 +99,8 @@ export default function CardPreview({ card, hideDownload = false }: CardPreviewP
     })
 
     pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', xOffset, yOffset, cardImgW, cardImgH)
-    pdf.save(`cardcraft-${new Date().toISOString().slice(0, 10)}-${card.cardId}.pdf`)
-  }, [card.cardId])
+    pdf.save(`cardcraft-${new Date().toISOString().slice(0, 10)}-${card.id}.pdf`)
+  }, [card.id])
 
 
   const panelStyle: React.CSSProperties = {
@@ -227,7 +227,7 @@ export default function CardPreview({ card, hideDownload = false }: CardPreviewP
             fontSize: '8px', fontFamily: 'Arial, sans-serif',
             flexShrink: 0,
           }}>
-            Mahjong CardCraft • Card ID: {card.cardId}
+            Mahjong CardCraft • Card ID: {card.id}
           </div>
         </div>
       </div>

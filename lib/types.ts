@@ -17,15 +17,11 @@ export interface Category {
   hands: Hand[]
 }
 
-export interface CardData {
-  year: number
+export interface RepositoryCard {
+  id: string
+  name: string
+  description: string
+  createdOn: string    // ISO date string e.g. "2025-01-01"
+  createdBy: string    // default "Mahjong CardCrafter"
   categories: Category[]
-  generatedAt: string
-  cardId: string
 }
-
-export type GenerationStatus =
-  | 'idle'
-  | 'generating'
-  | 'complete'
-  | 'error'
