@@ -1,21 +1,13 @@
 import type { HandEntry, Category } from '@/lib/types'
 
 // Color palette for suit groups
-export const SUIT_COLORS = ['#c41e3a', '#1a7a1a', '#1a3fbf'] // red, green, blue
+export const SUIT_COLORS = ['#1a7a1a', '#1a1a1a', '#c41e3a'] // green, black, red
 
-// Strip unhelpful auto-generated notes (tile counts, suit flexibility labels)
 export function cleanNote(note: string | undefined): string | undefined {
   if (!note) return undefined
-  const stripped = note
-    .replace(/=\s*\d+\s*(tiles?)?/gi, '')
-    .replace(/\d+\s*tiles?\s*(total)?/gi, '')
-    .replace(/total:?\s*\d+/gi, '')
-    .replace(/any\s+\d+\s+suits?/gi, '')
-    .replace(/\d+\s+suits?/gi, '')
-    .trim()
-    .replace(/^[,;.\s]+|[,;.\s]+$/g, '')
-    .trim()
-  return stripped.length > 0 ? stripped : undefined
+  const trimmed = note.trim()
+  if (!trimmed) return undefined
+  return trimmed
 }
 
 // Parse notation into token groups for rendering
