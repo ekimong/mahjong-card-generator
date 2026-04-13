@@ -111,13 +111,88 @@ function CardPicker({ onSelect }: { onSelect: (card: RepositoryCard) => void }) 
   )
 }
 
+function PasswordGate({ onUnlock }: { onUnlock: () => void }) {
+  const [value, setValue] = useState('')
+  const [error, setError] = useState(false)
+
+  const submit = () => {
+    if (value.toLowerCase() === 'cards') {
+      onUnlock()
+    } else {
+      setError(true)
+      setValue('')
+    }
+  }
+
+  return (
+    <div style={{
+      minHeight: '100vh',
+      background: '#fff',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontFamily: 'Arial, sans-serif',
+    }}>
+      <h1 style={{ fontSize: '24px', fontWeight: '300', letterSpacing: '-0.02em', color: '#111', margin: '0 0 8px' }}>
+        Mahjong CardCraft
+      </h1>
+      <p style={{ fontSize: '13px', color: '#aaa', margin: '0 0 32px' }}>Enter the password to continue</p>
+
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', width: '260px' }}>
+        <input
+          type="password"
+          value={value}
+          onChange={e => { setValue(e.target.value); setError(false) }}
+          onKeyDown={e => e.key === 'Enter' && submit()}
+          placeholder="Password"
+          autoFocus
+          style={{
+            width: '100%',
+            padding: '10px 14px',
+            fontSize: '14px',
+            border: error ? '1px solid #d9534f' : '1px solid #d4d4d4',
+            borderRadius: '6px',
+            outline: 'none',
+            boxSizing: 'border-box',
+          }}
+        />
+        {error && (
+          <p style={{ margin: 0, fontSize: '12px', color: '#d9534f' }}>Incorrect password. Try again.</p>
+        )}
+        <button
+          onClick={submit}
+          style={{
+            width: '100%',
+            padding: '10px',
+            fontSize: '14px',
+            fontWeight: '500',
+            background: '#1a3a6b',
+            color: 'white',
+            border: 'none',
+            borderRadius: '6px',
+            cursor: 'pointer',
+          }}
+        >
+          Enter
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export default function Home() {
+  const [authenticated, setAuthenticated] = useState(false)
   const [card, setCard] = useState<RepositoryCard | null>(null)
   const [viewMode, setViewMode] = useState<'mobile' | 'desktop'>('mobile')
 
   const totalHandCount = card
     ? card.categories.reduce((sum, cat) => sum + cat.hands.reduce((s, h) => s + h.entries.length, 0), 0)
     : 0
+
+  if (!authenticated) {
+    return <PasswordGate onUnlock={() => setAuthenticated(true)} />
+  }
 
   return (
     <div style={{ minHeight: '100vh', background: '#fff', color: '#111' }}>
