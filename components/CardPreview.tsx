@@ -5,27 +5,35 @@ import type { RepositoryCard, Category } from '@/lib/types'
 import { CategorySection } from './CardShared'
 
 function distributeCategories(categories: Category[]): [Category[], Category[], Category[]] {
-  // Aim for roughly equal hand counts across panels, not just equal category counts.
-  // Count total entries per category to find good split points.
-  const entryCounts = categories.map(cat =>
-    cat.hands.reduce((sum, h) => sum + h.entries.length, 0)
+  // Weight each category by its entry count + 1 for the header row.
+  // Then find the two split points (i, j) that minimise the maximum column height.
+  const weights = categories.map(cat =>
+    cat.hands.reduce((sum, h) => sum + h.entries.length, 0) + 1
   )
-  const total = entryCounts.reduce((a, b) => a + b, 0)
-  const target = total / 3
 
-  let panel = 0
-  let panelSum = 0
-  const assignments: number[] = []
-  for (let i = 0; i < categories.length; i++) {
-    assignments.push(panel)
-    panelSum += entryCounts[i]
-    if (panel < 2 && panelSum >= target * (panel + 1)) panel++
+  const prefix = [0]
+  for (const w of weights) prefix.push(prefix[prefix.length - 1] + w)
+  const total = prefix[categories.length]
+
+  let bestScore = Infinity
+  let bestI = 1
+  let bestJ = 2
+
+  for (let i = 1; i < categories.length; i++) {
+    for (let j = i + 1; j < categories.length; j++) {
+      const score = Math.max(prefix[i], prefix[j] - prefix[i], total - prefix[j])
+      if (score < bestScore) {
+        bestScore = score
+        bestI = i
+        bestJ = j
+      }
+    }
   }
 
   return [
-    categories.filter((_, i) => assignments[i] === 0),
-    categories.filter((_, i) => assignments[i] === 1),
-    categories.filter((_, i) => assignments[i] === 2),
+    categories.slice(0, bestI),
+    categories.slice(bestI, bestJ),
+    categories.slice(bestJ),
   ]
 }
 
